@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Absensi Online Mahasiswa Fakultas Teknik UNWIKU</title>
+    <style>
+        /* --- CSS Styling Rame & Animasi --- */
+        :root {
+            --color-primary: #1976D2; 
+            --color-secondary: #00BCD4; 
+            --color-success: #4CAF50; 
+            --color-danger: #F44336; 
+            --bg-start: #E3F2FD; 
+            --bg-end: #FFFDE7; 
+            --card-bg: #FFFFFF;
+        }
+
+        body {
+            font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--bg-start) 0%, var(--bg-end) 100%); 
+            color: #212121;
+            margin: 0;
+            padding: 50px 20px;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 600px; 
+            width: 100%;
+            background-color: var(--card-bg);
+            padding: 40px;
+            border-radius: 25px; 
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25); 
+            transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94), box-shadow 0.4s ease;
+        }
+        .container:hover {
+            transform: translateY(-5px); 
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.35);
+        }
+        
+        /* --- Judul Styling --- */
+        .header-title {
+            text-align: center;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+            border-bottom: 4px solid var(--color-secondary);
+        }
+        h1 {
+            color: var(--color-primary);
+            font-size: 2.2em; 
+            margin: 0;
+            font-weight: 900;
+            text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.1); 
+        }
+        
+        /* --- Form Absensi Card --- */
+        #absensi-form {
+            background-color: #f0f8ff; 
+            padding: 30px;
+            border-radius: 18px; 
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1); 
+            border: 1px solid #cceeff;
+        }
+
+        /* --- Form Elements dan Buttons --- */
+        .form-group { margin-bottom: 25px; }
+        label { 
+            display: block; 
+            margin-bottom: 8px; 
+            font-weight: 700; 
+            color: var(--color-primary); 
+            font-size: 1.1em;
+        }
+        select, input[type="date"], input[type="password"], input[type="text"] {
+            width: 100%; padding: 14px; border-radius: 10px; border: 2px solid #ddd; box-sizing: border-box; font-size: 1em; 
+            background-color: #ffffff;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        select:focus, input:focus { 
+            border-color: var(--color-secondary); 
+            box-shadow: 0 0 0 5px rgba(0, 188, 212, 0.4); 
+            outline: none; 
+        }
+
+        button {
+            width: 100%; padding: 18px; margin-top: 25px; border: none; border-radius: 12px; font-weight: bold; cursor: pointer; color: white;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+        
+        /* Animasi Tombol saat Hover */
+        button:hover { 
+            transform: translateY(-5px) scale(1.02); 
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.3); 
+        }
+
+        #btn-submit { 
+            background: linear-gradient(45deg, #66BB6A, var(--color-success)); 
+            font-size: 1.3em;
+        }
+        #btn-submit:hover { 
+            background: linear-gradient(45deg, var(--color-success), #66BB6A);
+        }
+
+        #btn-admin { 
+            background: linear-gradient(45deg, #42A5F5, var(--color-primary)); 
+            margin-top: 35px; 
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+        #btn-admin:hover { 
+            background: linear-gradient(45deg, var(--color-primary), #42A5F5);
+        }
+
+        /* --- Messages & Admin Panel --- */
+        #message { margin-top: 25px; padding: 15px; border-radius: 10px; text-align: center; font-weight: 700; display: none; animation: fadeIn 0.5s; }
+        .success { background-color: #E8F5E9; color: #388E3C; border: 1px solid #A5D6A7; }
+        .error { background-color: #FFEBEE; color: #D32F2F; border: 1px solid #EF9A9A; }
+        
+        #admin-panel { margin-top: 50px; padding-top: 20px; border-top: 3px dashed #BDBDBD; display: none; }
+        
+        /* --- Admin Table Style --- */
+        #data-absensi th { 
+            background-color: var(--color-primary); 
+            color: white; 
+            font-weight: 700; 
+        }
+        .clear-btn { 
+            background: linear-gradient(45deg, #FF7043, var(--color-danger)); 
+            width: auto; 
+            padding: 10px 20px; 
+            margin-top: 15px;
+        }
+        .clear-btn:hover { 
+            background: linear-gradient(45deg, var(--color-danger), #FF7043); 
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        
+        <div class="header-title">
+             <h1>Absensi Online Fakultas Teknik UNWIKU</h1>
+             <p style="color: #6c757d; margin-top: 5px; font-weight: 500;">Sistem Pencatatan Kehadiran Mahasiswa</p>
+        </div>
+
+        <div id="absensi-form">
+            
+            <div class="form-group">
+                <label for="id_input">🆔 NIM:</label>
+                <input type="text" id="id_input" placeholder="Masukkan NIM Anda" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="nama_input">📝 Nama Lengkap:</label>
+                <input type="text" id="nama_input" placeholder="Masukkan Nama Lengkap Anda" required>
+            </div>
+
+            <div class="form-group">
+                <label for="prodi">📚 Program Studi:</label>
+                <select id="prodi">
+                    <option value="Teknik Sipil">Teknik Sipil</option>
+                    <option value="Teknik Elektro">Teknik Elektro</option>
+                    <option value="Arsitektur">Arsitektur</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="tahun_masuk">📅 Tahun Masuk:</label>
+                <select id="tahun_masuk">
+                    </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="tanggal">🗓️ Tanggal Absensi:</label>
+                <input type="date" id="tanggal">
+            </div>
+
+            <button id="btn-submit" onclick="submitAbsensi()">SUBMIT KEHADIRAN</button>
+
+            <div id="message" style="display: none;"></div>
+        </div>
+
+        <button id="btn-admin" onclick="showAdminLogin()">LOGIN ADMIN & REKAP DATA</button>
+
+        <div id="admin-panel">
+            <h2 style="margin-top: 0; border-left: 5px solid var(--color-success); padding-left: 10px;">📊 Rekap Data Absensi</h2>
+            
+            <div id="admin-login-area">
+                <p style="font-weight: 600;">Masukkan Password Admin:</p>
+                <input type="password" id="admin-password" placeholder="Password..." style="width: 250px; display: inline-block;">
+                <button onclick="checkAdminPassword()" style="width: auto; padding: 10px 20px; background-color: var(--color-secondary);">Masuk</button>
+            </div>
+            
+            <div id="admin-data-view" style="display: none;">
+                <table id="data-absensi">
+                    <thead>
+                        <tr>
+                            <th>Waktu</th>
+                            <th>NIM</th>
+                            <th>Nama</th>
+                            <th>Prodi</th>
+                            <th>Tahun Masuk</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        </tbody>
+                </table>
+                <button class="clear-btn" onclick="clearData()" style="width: auto; padding: 10px 20px; margin-top: 15px;">Hapus Semua Data</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA MODEL & KONFIGURASI ---
+        const ADMIN_PASSWORD = "admin123"; 
+        const STORAGE_KEY = 'absensiFTDataMahasiswa';
+
+        // --- FUNGSI INISIALISASI ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Mengisi tanggal hari ini (12/11/2025)
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('tanggal').value = today;
+            populateTahunMasuk();
+        });
+
+        // --- INISIALISASI TAHUN MASUK (RANGE 2019 hingga 2060) ---
+        function populateTahunMasuk() {
+            const currentYear = new Date().getFullYear(); // 2025
+            const startYear = 2019; 
+            const endYear = 2060;   
+            const select = document.getElementById('tahun_masuk');
+            
+            for (let year = endYear; year >= startYear; year--) {
+                const option = document.createElement('option');
+                option.value = year;
+                option.textContent = year;
+                select.appendChild(option);
+            }
+            
+            // Set tahun 2025 sebagai default karena ini tahun sekarang
+            if (currentYear >= startYear && currentYear <= endYear) {
+                 select.value = currentYear;
+            } else if (currentYear > endYear) {
+                 select.value = endYear; 
+            } else {
+                 select.value = startYear; 
+            }
+        }
+
+
+        // --- UTILITY FUNGSI ---
+        function getAbsensiData() {
+            const data = localStorage.getItem(STORAGE_KEY);
+            return data ? JSON.parse(data) : [];
+        }
+
+        function saveAbsensiData(data) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        }
+
+        function showMessage(msg, isSuccess) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = msg;
+            messageDiv.className = isSuccess ? 'success' : 'error';
+            messageDiv.style.display = 'block';
+            
+            setTimeout(() => { messageDiv.style.display = 'none'; }, 5000);
+        }
+
+        // --- FUNGSI ABSENSI ---
+        function submitAbsensi() {
+            const id = document.getElementById('id_input').value.trim();
+            const name = document.getElementById('nama_input').value.trim();
+            const prodi = document.getElementById('prodi').value;
+            const tahunMasuk = document.getElementById('tahun_masuk').value;
+            const tanggal = document.getElementById('tanggal').value;
+            const now = new Date();
+            const timeStamp = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            
+            if (id === "" || name === "" || tanggal === "") {
+                showMessage('NIM, Nama, dan Tanggal Absensi tidak boleh kosong.', false);
+                return;
+            }
+            
+            const data = getAbsensiData();
+
+            const alreadyAbsent = data.some(entry => 
+                entry.id.toLowerCase() === id.toLowerCase() && entry.date === tanggal
+            );
+
+            if (alreadyAbsent) {
+                showMessage(`⚠️ NIM ${id} (${name}) sudah absen hari ini (${tanggal}).`, false);
+                return;
+            }
+
+            const newEntry = {
+                id: id,
+                name: name,
+                prodi: prodi,
+                tahunMasuk: tahunMasuk,
+                date: tanggal,
+                time: timeStamp,
+                status: 'Hadir', 
+                timestamp: now.getTime()
+            };
+
+            data.push(newEntry);
+            saveAbsensiData(data);
+            showMessage(`✅ Absensi berhasil untuk ${name} (${prodi}, ${tahunMasuk}) pada pukul ${timeStamp}. Terima kasih!`, true);
+            
+            document.getElementById('id_input').value = ''; 
+            document.getElementById('nama_input').value = ''; 
+        }
+
+        // --- FUNGSI ADMIN ---
+        function showAdminLogin() {
+            const panel = document.getElementById('admin-panel');
+            const btn = document.getElementById('btn-admin');
+            
+            if (panel.style.display === 'block') {
+                panel.style.display = 'none';
+                btn.textContent = 'LOGIN ADMIN & REKAP DATA';
+            } else {
+                panel.style.display = 'block';
+                btn.textContent = 'SEMBUNYIKAN PANEL ADMIN';
+                document.getElementById('admin-data-view').style.display = 'none';
+                document.getElementById('admin-login-area').style.display = 'block';
+                document.getElementById('admin-password').value = ''; 
+            }
+        }
+        
+        function checkAdminPassword() {
+            const inputPass = document.getElementById('admin-password').value;
+            if (inputPass === ADMIN_PASSWORD) {
+                document.getElementById('admin-login-area').style.display = 'none';
+                document.getElementById('admin-data-view').style.display = 'block';
+                renderAdminData();
+            } else {
+                alert("Password Admin Salah!");
+                document.getElementById('admin-password').value = '';
+            }
+        }
+
+        function renderAdminData() {
+            const tbody = document.getElementById('data-absensi').querySelector('tbody');
+            tbody.innerHTML = ''; 
+
+            const data = getAbsensiData();
+            data.sort((a, b) => b.timestamp - a.timestamp); 
+
+            if (data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: #888;">Belum ada data absensi yang tercatat.</td></tr>';
+                return;
+            }
+
+            data.forEach(entry => {
+                const tr = document.createElement('tr');
+
+                tr.innerHTML = `
+                    <td>${entry.date} <br> ${entry.time}</td>
+                    <td>${entry.id}</td>
+                    <td>${entry.name}</td>
+                    <td><span style="color: var(--color-secondary); font-weight: 500;">${entry.prodi}</span></td>
+                    <td>${entry.tahunMasuk}</td>
+                    <td><span style="color: var(--color-success); font-weight: bold;">${entry.status}</span></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+        
+        function clearData() {
+            if (confirm("ANDA YAKIN INGIN MENGHAPUS SEMUA DATA ABSENSI? Tindakan ini TIDAK dapat dibatalkan.")) {
+                localStorage.removeItem(STORAGE_KEY);
+                renderAdminData(); 
+                alert("Semua data absensi berhasil dihapus.");
+            }
+        }
+    </script>
+</body>
+</html>
